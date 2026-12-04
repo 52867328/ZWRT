@@ -57,17 +57,19 @@ jobs:
           grep -q '^CONFIG_PACKAGE_wpad-openssl=y$' .config
 
       - name: Build firmware
-        run: make -j"$(nproc)" V=s 2>&1 | tee build.log
+        run: |
+          set -o pipefail
+          make -j"$(nproc)" V=s 2>&1 | tee build.log
 
       - name: Validate FIT initramfs
         run: |
+          ls -lh bin/targets/zte/zx279133/*g7615v2*
           ITB=$(find bin/targets/zte/zx279133 -maxdepth 1 -type f \
             -name '*g7615v2*initramfs*.itb' -print -quit)
           test -n "$ITB"
           test -s "$ITB"
           staging_dir/host/bin/dumpimage -l "$ITB"
           sha256sum "$ITB"
-          ls -lh bin/targets/zte/zx279133/*g7615v2*
 
       - name: Upload firmware images
         if: success()

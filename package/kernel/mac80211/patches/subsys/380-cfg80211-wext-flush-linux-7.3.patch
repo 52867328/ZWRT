@@ -1,0 +1,22 @@
+--- a/net/wireless/core.c
++++ b/net/wireless/core.c
+@@ -11,6 +11,7 @@
+ #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
+ 
+ #include <linux/if.h>
++#include <linux/version.h>
+ #include <linux/module.h>
+ #include <linux/err.h>
+ #include <linux/list.h>
+@@ -1761,7 +1762,11 @@
+ 		return NOTIFY_DONE;
+ 	}
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
++	wireless_nlevent_flush(dev_net(dev));
++#else
+ 	wireless_nlevent_flush();
++#endif
+ 
+ 	return NOTIFY_OK;
+ }
