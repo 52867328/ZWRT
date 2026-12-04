@@ -1,0 +1,90 @@
+name: Build ZTE G7615V2 RAM image
+
+on:
+  push:
+    branches:
+      - g7615v2-cloud-build
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g7615v2-cloud-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout ZWRT with G7615V2 support
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ca-certificates clang device-tree-compiler file flex \
+            g++ gawk gcc-multilib gettext git libelf-dev libncurses-dev libssl-dev \
+            ncurses-term patch perl python3 python3-dev python3-pyelftools \
+            python3-setuptools rsync swig time unzip wget xsltproc xz-utils \
+            zlib1g-dev zstd
+
+      - name: Restore source downloads
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: zwrt-dl-v2-${{ hashFiles('.github/g7615v2.config') }}
+          restore-keys: |
+            zwrt-dl-v2-
+
+      - name: Update and install feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure G7615V2 with WiFi and separate initramfs
+        run: |
+          cp .github/g7615v2.config .config
+          make defconfig
+          grep -q '^CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615v2=y$' .config
+          grep -q '^CONFIG_TARGET_ROOTFS_INITRAMFS=y$' .config
+          grep -q '^CONFIG_TARGET_ROOTFS_INITRAMFS_SEPARATE=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-mt7915e=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-mt7916-firmware=y$' .config
+          grep -q '^CONFIG_PACKAGE_kmod-mac80211=y$' .config
+          grep -q '^CONFIG_PACKAGE_wpad-openssl=y$' .config
+
+      - name: Build firmware
+        run: make -j"$(nproc)" V=s 2>&1 | tee build.log
+
+      - name: Validate FIT initramfs
+        run: |
+          ITB=$(find bin/targets/zte/zx279133 -maxdepth 1 -type f \
+            -name '*g7615v2*initramfs*.itb' -print -quit)
+          test -n "$ITB"
+          test -s "$ITB"
+          staging_dir/host/bin/dumpimage -l "$ITB"
+          sha256sum "$ITB"
+          ls -lh bin/targets/zte/zx279133/*g7615v2*
+
+      - name: Upload firmware images
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zte-g7615v2-images
+          path: |
+            bin/targets/zte/zx279133/*g7615v2*
+            bin/targets/zte/zx279133/sha256sums
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zte-g7615v2-build-log
+          path: build.log
+          if-no-files-found: warn
+          retention-days: 14

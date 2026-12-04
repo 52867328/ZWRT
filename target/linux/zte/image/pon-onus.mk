@@ -144,3 +144,20 @@ define Device/zte_g7615av5
   SUPPORTED_DEVICES += zte,g7615av5
 endef
 TARGET_DEVICES += zte_g7615av5
+
+# ZTE G7615V2 - ZX279133 (vid=77), 512 MiB, 256 MiB SPI-NAND.
+# Same OEM partition layout and 2.5G (RTL8226B @ MDIO0 PHY1) as G7615AV5,
+# but a different BOSA (GN28L96, vid=77): the PON TX-enable GPIO is left
+# unconfigured in the DTS until confirmed on the real board (do not inherit
+# the AV5 GN28L95/vid=104 "gpio2 2" value). PCIe + WOE are enabled so the
+# two MT7916 radios enumerate. Identical raw-kernel + shared-UBI flash
+# scheme as G7615AV5 (FIT @ OEM kernel1 start 0x1700000).
+define Device/zte_g7615v2
+  $(Device/zte-xgpon-onu-nand-ubi)
+  DEVICE_VENDOR := ZTE
+  DEVICE_MODEL := G7615V2
+  DEVICE_DTS := zx279133-zte-g7615v2
+  KERNEL_SIZE := 16384k
+  SUPPORTED_DEVICES += zte,g7615v2
+endef
+TARGET_DEVICES += zte_g7615v2
