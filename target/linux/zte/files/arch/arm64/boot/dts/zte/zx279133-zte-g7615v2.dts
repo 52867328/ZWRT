@@ -86,6 +86,11 @@
 	status = "disabled";
 };
 
+/* RAM bring-up: exclude USB3 after the test boot stopped at its probe. */
+&usb3 {
+	status = "disabled";
+};
+
 &nppt {
 	label = "lan1";
 	phy-handle = <&rtl8221b>;
