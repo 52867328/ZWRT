@@ -207,6 +207,8 @@
 };
 
 &pcie1 {
+	/* OEM target-speed=1 for the second MT7916 domain. */
+	max-link-speed = <1>;
 	status = "okay";
 };
 
