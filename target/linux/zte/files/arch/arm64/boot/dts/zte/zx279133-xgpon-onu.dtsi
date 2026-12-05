@@ -109,6 +109,11 @@
 &mdio0 {
 	status = "okay";
 
+	phy10: ethernet-phy@a {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0xa>;
+	};
+
 	phy11: ethernet-phy@b {
 		compatible = "ethernet-phy-ieee802.3-c22";
 		reg = <0xb>;
@@ -152,6 +157,7 @@
 		#size-cells = <0>;
 		status = "okay";
 
+		port@0 { reg = <0>; phy-handle = <&phy10>; phy-mode = "gmii"; };
 		port@1 { reg = <1>; phy-handle = <&phy11>; phy-mode = "gmii"; };
 		port@2 { reg = <2>; phy-handle = <&phy12>; phy-mode = "gmii"; };
 		port@3 { reg = <3>; phy-handle = <&phy13>; phy-mode = "gmii"; };

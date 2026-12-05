@@ -15,15 +15,25 @@ zte_mtwifi_has_pcie_wifi() {
 zte_mtwifi_stage_caldata() {
 	local stage="/tmp/zte-mtwifi/MT7916_EEPROM.bin"
 	local stage_mt76="/tmp/zte-mtwifi/mt7916_eeprom.bin"
-	local sz_hex
+	local sz_hex i
 
 	zte_mtwifi_has_pcie_wifi || return 0
 	[ -x /usr/sbin/zte-wlan-caldata ] || return 0
+
+	# SPI-NAND partitions can still be probing when preinit runs.
+	for i in $(seq 1 20); do
+		grep -q '"wlan"' /proc/mtd 2>/dev/null && break
+		sleep 0.5
+	done
 	grep -q '"wlan"' /proc/mtd 2>/dev/null || return 0
 
 	mkdir -p /tmp/zte-mtwifi /lib/firmware/e2p /lib/firmware/mediatek /etc/wireless/mt7916
 	if [ ! -s "$stage" ] || [ ! -s "$stage_mt76" ]; then
-		/usr/sbin/zte-wlan-caldata -o "$stage" -e "$stage_mt76" >/dev/null 2>&1 || return 0
+		for i in 1 2 3 4 5; do
+			/usr/sbin/zte-wlan-caldata -o "$stage" -e "$stage_mt76" >/dev/null 2>&1 && break
+			sleep 1
+		done
+		[ -s "$stage" ] || return 0
 	fi
 
 	# Stage full EEPROM/precal blob for mtkfeeds mtwifi (mt_wifi)

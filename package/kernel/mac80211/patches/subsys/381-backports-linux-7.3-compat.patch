@@ -1,0 +1,68 @@
+--- a/backport-include/linux/net.h
++++ b/backport-include/linux/net.h
+@@ -4,11 +4,16 @@
+ #include <linux/static_key.h>
+ 
+ 
++#include <linux/version.h>
++
++/* SOCK_ASYNC_* was renamed to SOCKWQ_* in 4.10 and removed in 7.3. */
++#if LINUX_VERSION_IS_LESS(4, 10, 0)
+ #ifndef SOCKWQ_ASYNC_NOSPACE
+ #define SOCKWQ_ASYNC_NOSPACE   SOCK_ASYNC_NOSPACE
+ #endif
+ #ifndef SOCKWQ_ASYNC_WAITDATA
+ #define SOCKWQ_ASYNC_WAITDATA   SOCK_ASYNC_WAITDATA
+ #endif
++#endif
+ 
+ #endif /* __BACKPORT_LINUX_NET_H */
+--- a/backport-include/linux/netdevice.h
++++ b/backport-include/linux/netdevice.h
+@@ -2,6 +2,9 @@
+ #define __BACKPORT_NETDEVICE_H
+ #include_next <linux/netdevice.h>
+ #include <linux/version.h>
++#if LINUX_VERSION_IS_GEQ(7, 3, 0)
++#include <linux/hex.h>
++#endif
+ #include <backport/magic.h>
+ 
+ #if LINUX_VERSION_IS_LESS(4,15,0)
+--- a/backport-include/linux/etherdevice.h
++++ b/backport-include/linux/etherdevice.h
+@@ -2,6 +2,9 @@
+ #define _BACKPORT_LINUX_ETHERDEVICE_H
+ #include_next <linux/etherdevice.h>
+ #include <linux/version.h>
++#if LINUX_VERSION_IS_GEQ(7, 3, 0)
++#include <linux/hex.h>
++#endif
+ #include <linux/property.h>
+ 
+ /* This was backported to 4.19.291, but we do not support such high minor numbers use 255 instead. */
+--- a/net/wireless/sysfs.c
++++ b/net/wireless/sysfs.c
+@@ -154,11 +154,21 @@
+ #define WIPHY_PM_OPS NULL
+ #endif
+ 
+-static const void *wiphy_namespace(const struct device *d)
++static
++#if LINUX_VERSION_IS_GEQ(7, 3, 0)
++const struct ns_common *
++#else
++const void *
++#endif
++wiphy_namespace(const struct device *d)
+ {
+ 	struct wiphy *wiphy = container_of(d, struct wiphy, dev);
+ 
++#if LINUX_VERSION_IS_GEQ(7, 3, 0)
++	return to_ns_common(wiphy_net(wiphy));
++#else
+ 	return wiphy_net(wiphy);
++#endif
+ }
+ 
+ struct class ieee80211_class = {

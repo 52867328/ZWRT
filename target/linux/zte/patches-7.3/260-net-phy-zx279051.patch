@@ -162,7 +162,7 @@ Subject: [PATCH] net: phy: add ZX279051 PHY support
 +#endif /* __ZX279051_FULLMASK_H */
 --- /dev/null
 +++ b/drivers/net/phy/zx279051.c
-@@ -0,0 +1,857 @@
+@@ -0,0 +1,860 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/bitfield.h>
@@ -175,7 +175,9 @@ Subject: [PATCH] net: phy: add ZX279051 PHY support
 +#include <linux/phy.h>
 +#include <linux/slab.h>
 +
-+#define ZX279051_PHY_ID		0x000084b9
++#define ZX279051_PHY_ID		0x84b95032
++#define ZX279051_PHY_ID_MASK	0xffff0000
++#define ZX279051_VENDOR_ID	0x84b9
 +#define ZX279051_ID_DEVAD	MDIO_MMD_AN
 +#define ZX279051_ID_REG		MDIO_DEVID1
 +#define ZX279051_GE_STATUS	26
@@ -381,7 +383,7 @@ Subject: [PATCH] net: phy: add ZX279051 PHY support
 +	if (id_second < 0)
 +		return id_second;
 +
-+	if (id_first != ZX279051_PHY_ID || id_second != ZX279051_PHY_ID)
++	if ((id_first & 0xffff) != ZX279051_VENDOR_ID || id_second != id_first)
 +		return -ENODEV;
 +
 +	status = mdiobus_read(phydev->mdio.bus, phydev->mdio.addr,
@@ -999,7 +1001,8 @@ Subject: [PATCH] net: phy: add ZX279051 PHY support
 +/* Use phylib's default one-second polling cadence, as in the original driver. */
 +static struct phy_driver zx279051_driver[] = {
 +	{
-+		PHY_ID_MATCH_EXACT(ZX279051_PHY_ID),
++		.phy_id		= ZX279051_PHY_ID,
++		.phy_id_mask	= ZX279051_PHY_ID_MASK,
 +		.name		= "ZTE ZX279051",
 +		.probe		= zx279051_probe,
 +		.config_init	= zx279051_config_init,
@@ -1013,7 +1016,7 @@ Subject: [PATCH] net: phy: add ZX279051 PHY support
 +module_phy_driver(zx279051_driver);
 +
 +static const struct mdio_device_id __maybe_unused zx279051_tbl[] = {
-+	{ PHY_ID_MATCH_EXACT(ZX279051_PHY_ID) },
++	{ ZX279051_PHY_ID, ZX279051_PHY_ID_MASK },
 +	{ }
 +};
 +MODULE_DEVICE_TABLE(mdio, zx279051_tbl);

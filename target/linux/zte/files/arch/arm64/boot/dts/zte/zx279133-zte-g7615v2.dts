@@ -92,11 +92,15 @@
 };
 
 &nppt {
-	label = "lan1";
+	label = "lan5";
 	phy-handle = <&rtl8221b>;
 };
 
 &direct_ge_ports {
+	port@0 {
+		label = "lan1";
+	};
+
 	port@1 {
 		label = "lan2";
 	};
