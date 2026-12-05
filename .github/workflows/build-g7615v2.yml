@@ -87,6 +87,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zte-g7615v2-build-log
-          path: build.log
+          path: |
+            build.log
+            build_dir/target-*/linux-*/symvers/*.symvers
           if-no-files-found: warn
           retention-days: 14
