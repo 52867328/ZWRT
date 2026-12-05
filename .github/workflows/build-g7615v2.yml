@@ -68,8 +68,15 @@ jobs:
             -name '*g7615v2*initramfs*.itb' -print -quit)
           test -n "$ITB"
           test -s "$ITB"
-          staging_dir/host/bin/dumpimage -l "$ITB"
-          sha256sum "$ITB"
+          if [ -x staging_dir/host/bin/dumpimage ]; then
+            staging_dir/host/bin/dumpimage -l "$ITB"
+          else
+            magic=$(od -An -tx1 -N4 "$ITB" | tr -d ' \n')
+            echo "FIT magic: $magic"
+            test "$magic" = "d00dfeed"
+          fi
+          test -s bin/targets/zte/zx279133/*g7615v2-squashfs-sysupgrade.bin
+          sha256sum "$ITB" bin/targets/zte/zx279133/*g7615v2-squashfs-sysupgrade.bin
 
       - name: Upload firmware images
         if: success()
