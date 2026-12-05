@@ -91,14 +91,15 @@
 	status = "disabled";
 };
 
+/* One 2.5G port (NPPT) and three GE ports (SMAC1..3); SMAC0 is unpopulated. */
 &nppt {
-	label = "lan5";
+	label = "lan1";
 	phy-handle = <&rtl8221b>;
 };
 
 &direct_ge_ports {
 	port@0 {
-		label = "lan1";
+		status = "disabled";
 	};
 
 	port@1 {

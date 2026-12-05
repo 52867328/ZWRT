@@ -212,7 +212,7 @@ Signed-off-by: OpenWrt ZTE ZX279133 Maintainers <maintainers@immortalwrt.org>
 +#endif /* _ZX279133_WIFI_H */
 --- /dev/null
 +++ b/drivers/net/ethernet/zte/zx279133-wifi.c
-@@ -0,0 +1,778 @@
+@@ -0,0 +1,784 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * ZTE ZX279133 / ZX279132 unified WLAN vport & WLTBL hardware offload manager
@@ -475,7 +475,13 @@ Signed-off-by: OpenWrt ZTE ZX279133 Maintainers <maintainers@immortalwrt.org>
 +		     READ_ONCE(eth->tx_stopping)))
 +		return false;
 +
-+	ft_on = zx279133_flow_offload_active(eth);
++	/*
++	 * This callback runs in NET_RX softirq context.  The flowtable active
++	 * check takes driver_lock and offload->lock, both of which may sleep.
++	 * Keep the WiFi flowtable fast path disabled until it has a lock-free
++	 * state check; the native Linux receive path remains fully functional.
++	 */
++	ft_on = false;
 +	l2br_on = READ_ONCE(eth->l2br_active_count) > 0;
 +	if (!ft_on && !l2br_on)
 +		return false;
