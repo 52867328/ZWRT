@@ -712,6 +712,8 @@
 		bus-range = <0x00 0x7f>;
 		num-lanes = <1>;
 		max-link-speed = <2>;
+		clocks = <&topcrm ZX279133_TOPCRM_CLK_CCI_ACLK>;
+		clock-names = "cci_aclk";
 		reg = <0x0 0x15200000 0x0 0x2000>,
 		      <0x0 0x15204000 0x0 0x1000>,
 		      <0x0 0x1f000000 0x0 0x400000>,
@@ -761,6 +763,8 @@
 		bus-range = <0x00 0x7f>;
 		num-lanes = <1>;
 		max-link-speed = <2>;
+		clocks = <&topcrm ZX279133_TOPCRM_CLK_CCI_ACLK>;
+		clock-names = "cci_aclk";
 		reg = <0x0 0x15202000 0x0 0x2000>,
 		      <0x0 0x15204000 0x0 0x1000>,
 		      <0x0 0x1f400000 0x0 0x400000>,

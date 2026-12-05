@@ -212,5 +212,12 @@
 
 &woe {
 	memory-region = <&woe_ddr_reserved>;
-	status = "okay";
+	/*
+	 * woe@19240000 sits inside the 16 MiB register window claimed by
+	 * ethernet@19000000 (0x19000000-0x19ffffff).  The WOE driver maps its
+	 * region exclusively, so probing it makes zx279133-eth fail with
+	 * -EBUSY and no LAN port is registered.  Keep WOE off until the
+	 * ethernet and WOE drivers can share the window.
+	 */
+	status = "disabled";
 };
