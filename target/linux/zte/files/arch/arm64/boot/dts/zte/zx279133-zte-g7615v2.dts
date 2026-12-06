@@ -185,11 +185,20 @@
 				reg = <0x01700000 0x01000000>;
 			};
 
-			/* Dynamic UBI: ubi0:rootfs + ubi0:rootfs_data. */
+			/* Dynamic UBI: ubi0:rootfs + ubi0:rootfs_data.
+			 * Stop at 0x0ff00000 (216 MiB) so the trailing 1 MiB
+			 * hardware bad-block table is never erased. */
 			partition@2700000 {
 				compatible = "linux,ubi";
 				label = "ubi";
-				reg = <0x02700000 0x0d900000>;
+				reg = <0x02700000 0x0d800000>;
+			};
+
+			/* SPI-NAND tail hardware bad-block table: read-only. */
+			partition@ff00000 {
+				label = "bbt_reserved";
+				reg = <0x0ff00000 0x00100000>;
+				read-only;
 			};
 		};
 	};
