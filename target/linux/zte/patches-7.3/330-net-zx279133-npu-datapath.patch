@@ -2633,7 +2633,7 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +};
 --- /dev/null
 +++ b/drivers/net/ethernet/zte/zx279133-main.c
-@@ -0,0 +1,866 @@
+@@ -0,0 +1,876 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/bitfield.h>
@@ -3264,12 +3264,22 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +		MAC_100 | MAC_10;
 +	__set_bit(PHY_INTERFACE_MODE_2500BASEX,
 +		  eth->phylink_config.supported_interfaces);
-+	__set_bit(PHY_INTERFACE_MODE_SGMII,
-+		  eth->phylink_config.supported_interfaces);
++	/*
++	 * When the DT pins the MAC side to 2500base-x, keep SGMII out of the
++	 * host interface set so RTL8221B/RTL8226B select their internal
++	 * RATE_MATCH_PAUSE mode. That adapts 10/100/1000BASE-T copper to the
++	 * fixed 2.5G SerDes. Advertising SGMII as well makes the PHY expect
++	 * the MAC to switch to SGMII at 1G, which the ZX279133 SerDes does
++	 * not follow reliably, leaving RX dead while TX still counts.
++	 */
++	if (eth->host_interface != PHY_INTERFACE_MODE_2500BASEX)
++		__set_bit(PHY_INTERFACE_MODE_SGMII,
++			  eth->phylink_config.supported_interfaces);
 +	__set_bit(PHY_INTERFACE_MODE_2500BASEX,
 +		  eth->phylink_config.lpi_interfaces);
-+	__set_bit(PHY_INTERFACE_MODE_SGMII,
-+		  eth->phylink_config.lpi_interfaces);
++	if (eth->host_interface != PHY_INTERFACE_MODE_2500BASEX)
++		__set_bit(PHY_INTERFACE_MODE_SGMII,
++			  eth->phylink_config.lpi_interfaces);
 +	eth->phylink_config.lpi_capabilities =
 +		MAC_2500FD | MAC_1000FD | MAC_100FD;
 +	eth->phylink_config.lpi_timer_default = 1000;
