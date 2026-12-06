@@ -55,6 +55,7 @@ jobs:
           grep -q '^CONFIG_PACKAGE_kmod-mt7916-firmware=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-mac80211=y$' .config
           grep -q '^CONFIG_PACKAGE_wpad-openssl=y$' .config
+          grep -q '^CONFIG_KERNEL_DEVMEM=y$' .config
 
       - name: Build firmware
         run: |
@@ -76,6 +77,9 @@ jobs:
             test "$magic" = "d00dfeed"
           fi
           test -s bin/targets/zte/zx279133/*g7615v2-squashfs-sysupgrade.bin
+          KCONFIG=$(find build_dir -path '*/linux-7.3*' -name .config -print -quit)
+          test -n "$KCONFIG"
+          grep -q '^CONFIG_DEVMEM=y$' "$KCONFIG"
           sha256sum "$ITB" bin/targets/zte/zx279133/*g7615v2-squashfs-sysupgrade.bin
 
       - name: Upload firmware images
