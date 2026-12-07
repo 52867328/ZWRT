@@ -1743,7 +1743,7 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +EXPORT_SYMBOL_GPL(zx279133_idm_omci_xmit_ppu);
 --- /dev/null
 +++ b/drivers/net/ethernet/zte/zx279133-mac.c
-@@ -0,0 +1,887 @@
+@@ -0,0 +1,927 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/bitfield.h>
@@ -2433,7 +2433,7 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +		 readl(eth->base + zx279133_xmac_sopc_send_reg(eth)));
 +}
 +
- static void zx279133_mac_link_up(struct phylink_config *config,
++static void zx279133_mac_link_up(struct phylink_config *config,
 +				 struct phy_device *phy, unsigned int mode,
 +				phy_interface_t interface, int speed, int duplex,
 +				bool tx_pause, bool rx_pause)
