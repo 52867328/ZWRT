@@ -93,6 +93,11 @@
 
 /* One 2.5G port (NPPT) and three GE ports (SMAC1..3); SMAC0 is unpopulated. */
 &nppt {
+	/* Same wiring as G7615: RTL8221B at MDIO0 PHY1 reaches the SoC
+	 * through XMAC1, not XMAC0.  With XMAC0 the SerDes receives and
+	 * locks but no frame ever reaches a MAC, so lan1 only transmits.
+	 */
+	zte,primary-xmac = <1>;
 	label = "lan1";
 	phy-handle = <&rtl8221b>;
 };
