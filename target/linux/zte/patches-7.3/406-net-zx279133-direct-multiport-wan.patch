@@ -714,10 +714,11 @@ offload patches completely clean for DSA-switched routers (ZTE SR1010).
  }
  
  static void zx279133_mac_link_up(struct phylink_config *config,
-@@ -702,12 +704,14 @@
+@@ -702,13 +704,15 @@
  	}
  
  	zx279133_xmac_set_pause(eth, tx_pause, rx_pause);
+ 	zx279133_xmac_link_diag(eth, "link-up");
 +	WRITE_ONCE(eth->primary_link_up, true);
  
  	if (!eth->multi_port_mode && zx279133_wan_port_bringup(eth))
