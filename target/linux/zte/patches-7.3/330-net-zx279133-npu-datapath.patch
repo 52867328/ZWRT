@@ -2301,8 +2301,11 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +	value = readl(eth->base + 0x343f0);
 +	writel(value & ~zx279133_xmac_sopc_duplex_mask(eth),
 +	       eth->base + 0x343f0);
-+	readl_poll_timeout(eth->base + zx279133_xmac_sopc_ready_reg(eth),
-+			   value, value & BIT(0), 100, 10000);
++	ret = readl_poll_timeout(eth->base + zx279133_xmac_sopc_ready_reg(eth),
++				 value, value & BIT(0), 100, 10000);
++	if (ret)
++		dev_warn(eth->dev, "XMAC SOPC publish not ready (value=%#x)\n",
++			 value);
 +	usleep_range(4295, 4395);
 +	writel(1, eth->base + zx279133_xmac_sopc_send_reg(eth));
 +	if (gate & BIT(4))
@@ -2348,8 +2351,11 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +	else
 +		writel(value & ~zx279133_xmac_sopc_duplex_mask(eth),
 +		       eth->base + 0x343f0);
-+	readl_poll_timeout(eth->base + zx279133_xmac_sopc_ready_reg(eth),
-+			   value, value & BIT(0), 100, 10000);
++	ret = readl_poll_timeout(eth->base + zx279133_xmac_sopc_ready_reg(eth),
++				 value, value & BIT(0), 100, 10000);
++	if (ret)
++		dev_warn(eth->dev, "XMAC SOPC publish not ready (value=%#x)\n",
++			 value);
 +	/* Vendor xmac_init_by_work_mode(): __const_udelay(4295000). */
 +	usleep_range(4295, 4395);
 +	writel(1, eth->base + zx279133_xmac_sopc_send_reg(eth));
@@ -2394,7 +2400,40 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +	mutex_unlock(&eth->xmac_lock);
 +}
 +
-+static void zx279133_mac_link_up(struct phylink_config *config,
++/*
++ * Dump the whole 2.5G datapath state right after link-up so a single dmesg
++ * shows where frames stop between the XPCS and the XMAC.
++ */
++static void zx279133_xmac_link_diag(struct zx279133_eth *eth, const char *tag)
++{
++	void __iomem *xmac = eth->base + zx279133_xmac_base(eth);
++
++	dev_info(eth->dev,
++		 "%s xpcs: bmcr=%#x bmsr=%#x type=%#x dig_sts=%#x bypass=%#x dig1=%#x anctl=%#x\n",
++		 tag,
++		 zx279133_xpcs_read(eth, MDIO_MMD_PCS, MII_BMCR),
++		 zx279133_xpcs_read(eth, MDIO_MMD_PCS, MII_BMSR),
++		 zx279133_xpcs_read(eth, MDIO_MMD_PCS, 7),
++		 zx279133_xpcs_read(eth, MDIO_MMD_PCS, 0x0010),
++		 zx279133_xpcs_read(eth, MDIO_MMD_PCS,
++				    ZX279133_XPCS_BYPASS_REG),
++		 zx279133_xpcs_read(eth, MDIO_MMD_VEND2,
++				    ZX279133_XPCS_VR_MII_DIG_CTRL1),
++		 zx279133_xpcs_read(eth, MDIO_MMD_VEND2,
++				    ZX279133_XPCS_VR_MII_AN_CTRL));
++	dev_info(eth->dev,
++		 "%s xmac: tx_ctrl=%#x rx_ctrl=%#x frame=%#x mode=%#x misc=%#x sopc_ready=%#x sopc_send=%#x\n",
++		 tag,
++		 readl(xmac + ZX279133_XMAC_TX_CTRL),
++		 readl(xmac + ZX279133_XMAC_RX_CTRL),
++		 readl(xmac + ZX279133_XMAC_FRAME_CFG),
++		 readl(xmac + ZX279133_XMAC_MODE_CFG),
++		 readl(xmac + ZX279133_XMAC_MISC_CFG),
++		 readl(eth->base + zx279133_xmac_sopc_ready_reg(eth)),
++		 readl(eth->base + zx279133_xmac_sopc_send_reg(eth)));
++}
++
+ static void zx279133_mac_link_up(struct phylink_config *config,
 +				 struct phy_device *phy, unsigned int mode,
 +				phy_interface_t interface, int speed, int duplex,
 +				bool tx_pause, bool rx_pause)
@@ -2448,6 +2487,7 @@ Subject: [PATCH] net: zte: add ZX279133 NPPT IDM DMA, XMAC/SMAC, TM and DT multi
 +	}
 +
 +	zx279133_xmac_set_pause(eth, tx_pause, rx_pause);
++	zx279133_xmac_link_diag(eth, "link-up");
 +
 +	if (!eth->multi_port_mode && zx279133_wan_port_bringup(eth))
 +		dev_err(eth->dev, "WAN port bring-up failed\n");
