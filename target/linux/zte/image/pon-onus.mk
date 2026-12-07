@@ -158,6 +158,7 @@ define Device/zte_g7615v2
   DEVICE_MODEL := G7615V2
   DEVICE_DTS := zx279133-zte-g7615v2
   KERNEL_SIZE := 16384k
+  DEVICE_PACKAGES += mdio-tools
   SUPPORTED_DEVICES += zte,g7615v2
 endef
 TARGET_DEVICES += zte_g7615v2
